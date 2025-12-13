@@ -11,7 +11,8 @@
 
   body {
     overflow-x: hidden;
-    @apply bg-black text-white;
+    @apply bg-white text-gray-900;
+    /* Modern White Theme */
   }
 }
 

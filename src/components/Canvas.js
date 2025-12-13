@@ -4,7 +4,7 @@ import { PaintBrushIcon, TrashIcon } from '@heroicons/react/24/outline';
 const Canvas = ({ socket }) => {
     const canvasRef = useRef(null);
     const [isDrawing, setIsDrawing] = useState(false);
-    const [color, setColor] = useState('#ffffff');
+    const [color, setColor] = useState('#000000');
     const [brushSize, setBrushSize] = useState(3);
     const [tool, setTool] = useState('pen'); // 'pen' or 'eraser'
 
@@ -18,8 +18,8 @@ const Canvas = ({ socket }) => {
         const resizeCanvas = () => {
             canvas.width = canvas.offsetWidth;
             canvas.height = canvas.offsetHeight;
-            // Fill with black background
-            ctx.fillStyle = '#000000';
+            // Fill with white background
+            ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
         };
 
@@ -66,7 +66,7 @@ const Canvas = ({ socket }) => {
         ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
-        ctx.strokeStyle = tool === 'eraser' ? '#000000' : color;
+        ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
         ctx.lineWidth = size;
         ctx.lineCap = 'round';
         ctx.stroke();
@@ -124,7 +124,7 @@ const Canvas = ({ socket }) => {
         if (!canvas) return;
 
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
 
@@ -135,18 +135,18 @@ const Canvas = ({ socket }) => {
         }
     };
 
-    const colors = ['#ffffff', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+    const colors = ['#000000', '#ef4444', '#22c55e', '#3b82f6', '#eab308', '#d946ef', '#06b6d4'];
 
     return (
-        <div className="h-full w-full flex flex-col bg-black">
+        <div className="h-full w-full flex flex-col bg-white">
             {/* Toolbar */}
-            <div className="border-b border-white/10 bg-black px-4 py-3">
+            <div className="border-b border-gray-200 bg-white px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                     {/* Tools */}
                     <div className="flex items-center gap-2">
                         <button
                             onClick={() => setTool('pen')}
-                            className={`p-2 rounded-lg transition-all ${tool === 'pen' ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'
+                            className={`p-2 rounded-lg transition-all ${tool === 'pen' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
                             title="Pen"
                         >
@@ -154,7 +154,7 @@ const Canvas = ({ socket }) => {
                         </button>
                         <button
                             onClick={() => setTool('eraser')}
-                            className={`p-2 rounded-lg transition-all ${tool === 'eraser' ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'
+                            className={`p-2 rounded-lg transition-all ${tool === 'eraser' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
                             title="Eraser"
                         >
@@ -168,7 +168,7 @@ const Canvas = ({ socket }) => {
                             <button
                                 key={c}
                                 onClick={() => setColor(c)}
-                                className={`w-6 h-6 rounded-full border-2 transition-all ${color === c ? 'border-white scale-110' : 'border-white/30'
+                                className={`w-6 h-6 rounded-full border-2 transition-all ${color === c ? 'border-gray-900 scale-110' : 'border-gray-200'
                                     }`}
                                 style={{ backgroundColor: c }}
                                 title={c}
@@ -178,22 +178,22 @@ const Canvas = ({ socket }) => {
 
                     {/* Brush Size */}
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400">Size:</span>
+                        <span className="text-xs text-gray-500">Size:</span>
                         <input
                             type="range"
                             min="1"
                             max="20"
                             value={brushSize}
                             onChange={(e) => setBrushSize(Number(e.target.value))}
-                            className="w-20"
+                            className="w-20 accent-indigo-600"
                         />
-                        <span className="text-xs text-white w-6">{brushSize}</span>
+                        <span className="text-xs text-gray-900 w-6 font-medium">{brushSize}</span>
                     </div>
 
                     {/* Clear Button */}
                     <button
                         onClick={handleClear}
-                        className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-all"
+                        className="p-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-all"
                         title="Clear Canvas"
                     >
                         <TrashIcon className="h-4 w-4" />

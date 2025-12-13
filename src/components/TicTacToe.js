@@ -73,9 +73,9 @@ const TicTacToe = ({ socket, userName }) => {
         return (
             <button
                 onClick={() => handleClick(index)}
-                className={`w-full h-full flex items-center justify-center text-4xl font-bold border-2 border-white/20 transition-all ${value === 'X' ? 'text-blue-400' : value === 'O' ? 'text-pink-400' : 'text-white'
-                    } ${canClick ? 'hover:bg-white/10 cursor-pointer' : 'cursor-not-allowed'
-                    } ${!gameActive ? 'opacity-50' : ''
+                className={`w-full h-full flex items-center justify-center text-5xl font-bold border-2 rounded-2xl transition-all duration-200 ${value === 'X' ? 'text-blue-500 border-blue-100 bg-blue-50' : value === 'O' ? 'text-pink-500 border-pink-100 bg-pink-50' : 'text-gray-900 border-gray-100 bg-white'
+                    } ${canClick ? 'hover:bg-gray-50 cursor-pointer hover:border-indigo-200' : 'cursor-default'
+                    } ${!gameActive && !value ? 'bg-gray-50' : ''
                     }`}
             >
                 {value}
@@ -84,95 +84,92 @@ const TicTacToe = ({ socket, userName }) => {
     };
 
     const currentPlayerName = players[currentTurn]?.userName || 'Waiting...';
-    const currentSymbol = players[currentTurn]?.symbol || '';
-    const isMyTurn = players[currentTurn]?.socketId === socket.id;
 
     return (
-        <div className="h-full w-full flex flex-col bg-black p-4">
-            {/* Header */}
-            <div className="mb-4">
-                <h2 className="text-xl font-bold text-white mb-2">Tic-Tac-Toe</h2>
+        <div className="h-full w-full flex flex-col md:flex-row gap-8 bg-white p-6">
 
-                {/* Player Info */}
-                <div className="mb-2 text-sm">
-                    {players.length === 0 && <p className="text-gray-400">Waiting for players...</p>}
-                    {players.length === 1 && <p className="text-gray-400">Waiting for player 2...</p>}
-                    {players.length === 2 && (
-                        <div className="space-y-1">
-                            <p className="text-white">
-                                <span className="text-blue-400">X</span>: {players[0].userName}
-                                {mySymbol === 'X' && <span className="text-gray-400"> (You)</span>}
-                            </p>
-                            <p className="text-white">
-                                <span className="text-pink-400">O</span>: {players[1].userName}
-                                {mySymbol === 'O' && <span className="text-gray-400"> (You)</span>}
-                            </p>
+            {/* Left Side - Game Board */}
+            <div className="flex-1 flex flex-col items-center justify-center">
+                <div className="grid grid-cols-3 gap-3 w-full max-w-[400px] aspect-square">
+                    {board.map((square, index) => (
+                        <div key={index} className="w-full h-full">
+                            {renderSquare(index)}
                         </div>
-                    )}
-                </div>
-
-                <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-400">
-                        {gameActive && players.length === 2 ? (
-                            <span>
-                                Turn: <span className={currentSymbol === 'X' ? 'text-blue-400' : 'text-pink-400'}>
-                                    {currentSymbol}
-                                </span> ({currentPlayerName})
-                                {isMyTurn && <span className="text-white ml-1">← Your turn!</span>}
-                            </span>
-                        ) : !hasJoined && players.length < 2 ? (
-                            <button
-                                onClick={handleJoin}
-                                className="px-3 py-1.5 bg-white text-black font-semibold rounded-lg text-sm hover:bg-gray-200 transition-all"
-                            >
-                                Join Game
-                            </button>
-                        ) : (
-                            <span>Waiting for players...</span>
-                        )}
-                    </div>
-                    <button
-                        onClick={handleReset}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm transition-all"
-                    >
-                        <ArrowPathIcon className="h-4 w-4" />
-                        New Game
-                    </button>
+                    ))}
                 </div>
             </div>
 
-            {/* Game Board */}
-            <div className="flex-1 flex items-center justify-center">
-                <div className="w-full max-w-sm">
-                    <div className="grid grid-cols-3 gap-2 aspect-square">
-                        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
-                            <div key={index} className="aspect-square">
-                                {renderSquare(index)}
+            {/* Right Side - Info & Results */}
+            <div className="w-full md:w-80 flex flex-col border-l border-gray-100 pl-0 md:pl-8 pt-6 md:pt-0">
+                <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Tic-Tac-Toe</h2>
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                        {gameActive ? (
+                            <div className="flex items-center gap-2">
+                                <span className={`w-2 h-2 rounded-full ${players[currentTurn]?.socketId === socket.id ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`}></span>
+                                {players[currentTurn]?.socketId === socket.id ? "Your Turn" : `${players[currentTurn]?.userName || ''}'s Turn`}
+                            </div>
+                        ) : (
+                            <span className="text-gray-400">Game ended</span>
+                        )}
+                    </div>
+                </div>
+
+                {/* Player List */}
+                <div className="flex-1 overflow-y-auto mb-6">
+                    <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Players</h3>
+                    <div className="space-y-3">
+                        {players.length === 0 && <p className="text-sm text-gray-400 italic">Waiting for players...</p>}
+                        {players.map((p) => (
+                            <div key={p.socketId} className={`flex items-center justify-between p-3 rounded-xl border ${p.socketId === socket.id ? 'bg-indigo-50 border-indigo-100' : 'bg-white border-gray-100'}`}>
+                                <div className="flex items-center gap-3">
+                                    <span className={`text-lg font-bold ${p.symbol === 'X' ? 'text-blue-500' : 'text-pink-500'}`}>{p.symbol}</span>
+                                    <div className="flex flex-col">
+                                        <span className="text-sm font-medium text-gray-900">{p.userName} {p.socketId === socket.id && '(You)'}</span>
+                                    </div>
+                                </div>
+                                {currentTurn !== null && players[currentTurn]?.socketId === p.socketId && gameActive && (
+                                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                                )}
                             </div>
                         ))}
                     </div>
                 </div>
-            </div>
 
-            {/* Winner/Draw Display */}
-            {winner && (
-                <div className="mt-4 bg-white/5 border border-white/10 rounded-xl p-4 text-center">
-                    {winner === 'draw' ? (
-                        <span className="text-lg font-bold text-white">It's a Draw!</span>
-                    ) : (
-                        <div className="flex items-center justify-center gap-2">
-                            <TrophyIcon className="h-6 w-6 text-yellow-400" />
-                            <span className="text-lg font-bold text-white">
-                                Player <span className={winner === 'X' ? 'text-blue-400' : 'text-pink-400'}>{winner}</span> Wins!
-                            </span>
-                        </div>
-                    )}
-                </div>
-            )}
+                {/* Winner Status */}
+                {winner && (
+                    <div className="mb-6 p-4 bg-yellow-50 border border-yellow-100 rounded-2xl text-center animate-fadeIn">
+                        <TrophyIcon className="h-8 w-8 text-yellow-500 mx-auto mb-2" />
+                        <p className="text-sm text-yellow-600 font-medium mb-1">Winner</p>
+                        <p className="text-xl font-bold text-gray-900">
+                            {winner === 'draw' ? 'It\'s a Draw!' : players.find(p => p.symbol === winner)?.userName || winner}
+                        </p>
+                    </div>
+                )}
 
-            {/* Instructions */}
-            <div className="mt-4 text-xs text-gray-500 text-center">
-                <p>2-player game • First to get 3 in a row wins</p>
+
+                {!gameActive && players.length >= 2 && (
+                    <button
+                        onClick={handleReset}
+                        className="w-full flex items-center justify-center gap-2 py-3 bg-gray-900 hover:bg-black text-white rounded-xl font-medium transition-all"
+                    >
+                        <ArrowPathIcon className="h-5 w-5" />
+                        Play Again
+                    </button>
+                )}
+
+                {players.length < 2 && (
+                    <button
+                        onClick={handleJoin}
+                        disabled={hasJoined}
+                        className={`w-full py-3 rounded-xl font-medium transition-all ${hasJoined
+                                ? 'bg-gray-100 text-gray-400 cursor-default'
+                                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            }`}
+                    >
+                        {hasJoined ? 'Waiting for opponent...' : 'Join Game'}
+                    </button>
+                )}
             </div>
         </div>
     );

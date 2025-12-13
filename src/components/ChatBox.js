@@ -132,17 +132,17 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
   };
 
   return (
-    <div className="h-full w-full flex flex-col bg-black">
+    <div className="h-full w-full flex flex-col bg-gray-50">
       {/* Messages Container */}
       <div className="flex-1 overflow-y-auto scrollbar-hide px-4 sm:px-6 lg:px-8 py-4 space-y-3 max-w-4xl mx-auto w-full">
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="bg-white/5 p-6 w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-xl border border-white/10">
-                <UserCircleIcon className="h-8 w-8 text-white" />
+              <div className="bg-white p-6 w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-xl border border-gray-200 shadow-sm">
+                <UserCircleIcon className="h-8 w-8 text-gray-400" />
               </div>
-              <h3 className="text-xl font-semibold text-white mb-2">No messages yet</h3>
-              <p className="text-gray-400 text-sm">Start the conversation</p>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">No messages yet</h3>
+              <p className="text-gray-500 text-sm">Start the conversation</p>
             </div>
           </div>
         ) : (
@@ -151,7 +151,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
               {msg.type === 'notification' ? (
                 // Notification Message
                 <div className="flex justify-center my-3">
-                  <div className="bg-white/5 text-gray-400 text-xs px-4 py-1.5 font-medium tracking-wide rounded-full border border-white/10">
+                  <div className="bg-gray-200 text-gray-600 text-xs px-4 py-1.5 font-medium tracking-wide rounded-full border border-gray-300">
                     {msg.message}
                   </div>
                 </div>
@@ -168,10 +168,10 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
                         {/* Username - Only show for other users */}
                         {!isCurrentUser && (
                           <div className="flex items-center gap-1.5 mb-1 px-1">
-                            <div className={`w-5 h-5 flex items-center justify-center text-white text-[10px] font-semibold bg-white/10 rounded-full`}>
+                            <div className={`w-5 h-5 flex items-center justify-center text-white text-[10px] font-semibold bg-gray-400 rounded-full`}>
                               {msg.userName.charAt(0).toUpperCase()}
                             </div>
-                            <span className="text-[11px] font-medium text-gray-400">
+                            <span className="text-[11px] font-medium text-gray-500">
                               {msg.userName}
                             </span>
                           </div>
@@ -179,23 +179,23 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
 
                         {/* Message Bubble */}
                         <div className={`${isCurrentUser
-                            ? 'bg-black text-white border border-white/20'
-                            : 'bg-white/10 backdrop-blur-sm text-white border border-white/10'
+                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                          : 'bg-white text-gray-900 border border-gray-200 shadow-sm'
                           } px-3.5 py-2.5 rounded-xl ${isCurrentUser ? 'rounded-tr-md' : 'rounded-tl-md'} relative shadow-sm`}>
 
                           {/* Replied Message Preview */}
                           {msg.replyTo && repliedMessage && (
                             <div className={`mb-2 pl-2 border-l-2 ${isCurrentUser
-                                ? 'border-white/40 bg-white/5'
-                                : 'border-white/40 bg-white/5'
+                              ? 'border-indigo-300 bg-indigo-50'
+                              : 'border-gray-300 bg-gray-100'
                               } py-1 pr-2 rounded-r`}>
                               <div className="flex items-center gap-1 mb-0.5">
-                                <ArrowUturnLeftIcon className={`h-2.5 w-2.5 ${isCurrentUser ? 'text-white/60' : 'text-white/60'}`} />
-                                <span className={`text-[10px] font-medium ${isCurrentUser ? 'text-gray-300' : 'text-gray-300'}`}>
+                                <ArrowUturnLeftIcon className={`h-2.5 w-2.5 ${isCurrentUser ? 'text-indigo-300' : 'text-gray-500'}`} />
+                                <span className={`text-[10px] font-medium ${isCurrentUser ? 'text-indigo-200' : 'text-gray-500'}`}>
                                   {repliedMessage.userName}
                                 </span>
                               </div>
-                              <p className={`text-[11px] ${isCurrentUser ? 'text-gray-400' : 'text-gray-400'} line-clamp-2`}>
+                              <p className={`text-[11px] ${isCurrentUser ? 'text-indigo-100' : 'text-gray-600'} line-clamp-2`}>
                                 {repliedMessage.message}
                               </p>
                             </div>
@@ -221,8 +221,8 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
                                   key={emoji}
                                   onClick={() => handleReaction(msg.id, emoji)}
                                   className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs font-medium transition-all duration-200 ${users.includes(currentUser)
-                                    ? 'bg-white text-black'
-                                    : 'bg-white/10 text-gray-300 hover:bg-white/20'
+                                    ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
+                                    : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
                                     }`}
                                 >
                                   <span className="text-xs">{emoji}</span>
@@ -251,7 +251,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
                               <div className="relative inline-block">
                                 <button
                                   onClick={() => setShowReactionPicker(showReactionPicker === msg.id ? null : msg.id)}
-                                  className="px-2 py-0.5 bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 rounded-md text-[10px] text-gray-400 hover:text-white transition-all duration-200 font-medium"
+                                  className="px-2 py-0.5 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-md text-[10px] text-gray-500 hover:text-gray-900 transition-all duration-200 font-medium"
                                   title="React"
                                 >
                                   <FaceSmileIcon className="h-2.5 w-2.5 inline mr-0.5" />
@@ -262,7 +262,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
                                 {showReactionPicker === msg.id && (
                                   <div
                                     ref={reactionPickerRef}
-                                    className="absolute mt-1.5 bg-black backdrop-blur-xl border border-white/20 rounded-lg p-1.5 z-50 animate-fadeIn shadow-2xl"
+                                    className="absolute mt-1.5 bg-white border border-gray-200 rounded-lg p-1.5 z-50 animate-fadeIn shadow-xl"
                                   >
                                     <div className="flex gap-0.5">
                                       {quickReactions.map((emoji) => (
@@ -293,7 +293,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-white/10 bg-black px-4 sm:px-6 lg:px-8 py-4">
+      <div className="border-t border-gray-200 bg-white px-4 sm:px-6 lg:px-8 py-4">
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
           {/* Reply Preview Bar */}
           {replyTo && (
@@ -321,7 +321,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
             </div>
           )}
 
-          <div className="flex gap-2.5 items-center bg-white/5 border border-white/10 rounded-xl p-3 shadow-lg">
+          <div className="flex gap-2.5 items-center bg-white border-2 border-gray-100 rounded-xl p-3">
             {/* Emoji Picker Button */}
             <div className="relative" ref={emojiPickerRef}>
               <button
@@ -338,7 +338,7 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
 
               {/* Modern Emoji Picker Popup */}
               {showEmojiPicker && (
-                <div className="absolute bottom-full left-0 mb-2 bg-black border border-white/20 rounded-xl shadow-2xl z-50 animate-fadeIn overflow-hidden">
+                <div className="absolute bottom-full left-0 mb-2 bg-[#1f2937] border border-white/20 rounded-xl shadow-2xl z-50 animate-fadeIn overflow-hidden">
                   {/* Emoji Categories Header */}
                   <div className="bg-white/5 px-2.5 py-2 border-b border-white/10">
                     <div className="flex gap-0.5 overflow-x-auto scrollbar-hide">
@@ -404,16 +404,16 @@ const ChatBox = ({ messages, onSendMessage, currentUser, socket, messageReaction
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               placeholder="Type your message..."
-              className="flex-1 px-2 py-2 bg-transparent border-none focus:outline-none text-[13px] text-white placeholder-gray-500 font-normal"
+              className="flex-1 px-2 py-2 bg-transparent border-none focus:outline-none text-[13px] text-gray-900 placeholder-gray-500 font-normal"
             />
 
             {/* Send Button */}
             <button
               type="submit"
               disabled={!inputMessage.trim()}
-              className={`px-4 py-2 rounded-lg transition-all duration-200 font-semibold text-xs shadow-md ${inputMessage.trim()
-                ? 'bg-white hover:bg-gray-200 text-black shadow-white/10'
-                : 'bg-white/10 text-gray-500 cursor-not-allowed'
+              className={`px-4 py-2 rounded-lg transition-all duration-200 font-semibold text-xs ${inputMessage.trim()
+                ? 'bg-gray-900 hover:bg-black text-white hover:scale-105 active:scale-95'
+                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 }`}
               title="Send message"
             >

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { TrophyIcon, HandRaisedIcon } from '@heroicons/react/24/solid';
+import { TrophyIcon } from '@heroicons/react/24/solid';
 
 const RockPaperScissors = ({ socket, userName }) => {
     const [myChoice, setMyChoice] = useState(null);
     const [choices, setChoices] = useState({});
+    const [knownPlayers, setKnownPlayers] = useState({}); // Store player names persistently
     const [round, setRound] = useState(0);
     const [scores, setScores] = useState({});
     const [showResult, setShowResult] = useState(false);
@@ -16,6 +17,13 @@ const RockPaperScissors = ({ socket, userName }) => {
         // Listen for choices updates
         socket.on('rps-choices-update', (updatedChoices) => {
             setChoices(updatedChoices);
+
+            // Update known players
+            const newPlayers = { ...knownPlayers };
+            Object.entries(updatedChoices).forEach(([id, data]) => {
+                if (data.userName) newPlayers[id] = data.userName;
+            });
+            setKnownPlayers(newPlayers);
         });
 
         // Listen for round results
@@ -84,114 +92,129 @@ const RockPaperScissors = ({ socket, userName }) => {
     };
 
     return (
-        <div className="h-full w-full flex flex-col bg-black p-4">
-            {/* Header */}
-            <div className="mb-4">
-                <h2 className="text-xl font-bold text-white mb-1">Rock Paper Scissors</h2>
-                <p className="text-sm text-gray-400">Round #{round}</p>
-            </div>
+        <div className="h-full w-full flex flex-col md:flex-row gap-8 bg-white p-6">
 
-            {/* Choice Selection */}
-            <div className="mb-6">
-                <h3 className="text-sm font-semibold text-white mb-3">Make Your Choice</h3>
-                <div className="grid grid-cols-3 gap-3">
-                    {['rock', 'paper', 'scissors'].map((choice) => (
-                        <button
-                            key={choice}
-                            onClick={() => handleChoice(choice)}
-                            disabled={myChoice !== null || showResult}
-                            className={`relative p-6 rounded-xl border-2 transition-all ${myChoice === choice
-                                ? 'border-white bg-white/10 scale-105'
-                                : myChoice || showResult
-                                    ? 'border-white/10 opacity-30 cursor-not-allowed'
-                                    : 'border-white/20 hover:border-white/40 hover:bg-white/5'
-                                }`}
-                        >
-                            <div className="text-4xl mb-2">{choiceEmoji[choice]}</div>
-                            <div className={`text-sm font-semibold capitalize bg-gradient-to-br ${choiceColors[choice]} text-transparent bg-clip-text`}>
-                                {choice}
-                            </div>
-                        </button>
-                    ))}
+            {/* Left Side - Game & Selection */}
+            <div className="flex-1 flex flex-col items-center justify-center">
+                <div className="w-full max-w-2xl">
+                    <div className="text-center mb-8">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-6">Choose your weapon</h3>
+                        <div className="grid grid-cols-3 gap-4">
+                            {['rock', 'paper', 'scissors'].map((choice) => (
+                                <button
+                                    key={choice}
+                                    onClick={() => handleChoice(choice)}
+                                    disabled={myChoice !== null || showResult}
+                                    className={`relative aspect-square rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-4 group ${myChoice === choice
+                                        ? 'border-indigo-500 bg-indigo-50 scale-105'
+                                        : myChoice || showResult
+                                            ? 'border-gray-100 opacity-40 cursor-not-allowed bg-gray-50'
+                                            : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50 bg-white'
+                                        }`}
+                                >
+                                    <div className="text-5xl md:text-6xl transform group-hover:scale-110 transition-transform duration-200">{choiceEmoji[choice]}</div>
+                                    <div className={`text-sm font-bold uppercase tracking-wider ${choice === 'rock' ? 'text-gray-600' : choice === 'paper' ? 'text-blue-500' : 'text-red-500'
+                                        }`}>
+                                        {choice}
+                                    </div>
+                                    {myChoice === choice && (
+                                        <div className="absolute top-2 right-2 w-3 h-3 bg-indigo-500 rounded-full animate-bounce"></div>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {!showResult && Object.keys(choices).length >= 2 && (
+                        <div className="max-w-xs mx-auto">
+                            <button
+                                onClick={handleCalculate}
+                                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+                            >
+                                <TrophyIcon className="h-5 w-5" />
+                                Reveal Winner
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* Player Choices */}
-            {Object.keys(choices).length > 0 && (
-                <div className="mb-4">
-                    <h3 className="text-sm font-semibold text-white mb-2">Player Choices</h3>
+            {/* Right Side - Results & Scores */}
+            <div className="w-full md:w-80 flex flex-col border-l border-gray-100 pl-0 md:pl-8 pt-6 md:pt-0">
+                <div className="mb-6">
+                    <h2 className="text-2xl font-bold text-gray-900 mb-1">Rock Paper Scissors</h2>
+                    <p className="text-sm text-gray-500">Round #{round}</p>
+                </div>
+
+                {/* Player Status */}
+                <div className="flex-1 overflow-y-auto mb-6">
+                    <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Live Status</h3>
                     <div className="space-y-2">
+                        {Object.keys(choices).length === 0 && (
+                            <p className="text-sm text-gray-400 italic">Waiting for moves...</p>
+                        )}
                         {Object.entries(choices).map(([socketId, { userName: playerName, choice }]) => (
-                            <div key={socketId} className="flex items-center justify-between bg-white/5 px-3 py-2 rounded-lg">
-                                <span className="text-sm text-white">{playerName}</span>
+                            <div key={socketId} className={`flex items-center justify-between p-3 rounded-xl border ${socketId === socket.id ? 'bg-indigo-50 border-indigo-100' : 'bg-white border-gray-100'}`}>
+                                <span className="text-sm font-medium text-gray-900">
+                                    {playerName} {socketId === socket.id && '(You)'}
+                                </span>
                                 {showResult ? (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-2xl">{choiceEmoji[choice]}</span>
-                                        <span className="text-xs text-gray-400 capitalize">{choice}</span>
+                                        <span className="text-xl">{choiceEmoji[choice]}</span>
                                     </div>
                                 ) : (
-                                    <span className="text-sm text-gray-400">Waiting...</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs text-gray-400">Ready</span>
+                                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    </div>
                                 )}
                             </div>
                         ))}
                     </div>
                 </div>
-            )}
 
-            {/* Calculate Button */}
-            {!showResult && Object.keys(choices).length >= 2 && (
-                <button
-                    onClick={handleCalculate}
-                    className="w-full py-3 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-all"
-                >
-                    Calculate Winner
-                </button>
-            )}
+                {/* Round Result */}
+                {showResult && roundWinner && (
+                    <div className="mb-6 animate-fadeIn">
+                        {winningChoice && winningChoice !== 'draw' ? (
+                            <div className="p-4 bg-green-50 border border-green-100 rounded-2xl text-center mb-3">
+                                <p className="text-xs text-green-600 font-medium mb-2">Winning Move</p>
+                                <div className="text-4xl mb-2">{choiceEmoji[winningChoice]}</div>
+                                <p className="text-lg font-bold text-gray-900 capitalize">{winningChoice}</p>
+                            </div>
+                        ) : (
+                            <div className="p-4 bg-gray-100 rounded-2xl text-center mb-3">
+                                <p className="text-gray-900 font-bold">Draw!</p>
+                            </div>
+                        )}
 
-            {/* Result Display */}
-            {showResult && roundWinner && (
-                <div className="mt-4 space-y-3">
-                    {winningChoice && winningChoice !== 'draw' && (
-                        <div className="bg-white/10 border-2 border-white/20 rounded-xl p-4 text-center">
-                            <p className="text-xs text-gray-400 mb-2">Winning Choice</p>
-                            <div className="text-6xl mb-2">{choiceEmoji[winningChoice]}</div>
-                            <p className={`text-lg font-bold capitalize bg-gradient-to-br ${choiceColors[winningChoice]} text-transparent bg-clip-text`}>
-                                {winningChoice}
-                            </p>
+                        <div className="text-center">
+                            <span className="text-sm text-gray-500">Winner: </span>
+                            <span className="text-sm font-bold text-gray-900">{roundWinner}</span>
                         </div>
-                    )}
-                    <div className="bg-white/5 border border-white/10 rounded-xl p-4 text-center animate-fadeIn">
-                        <div className="flex items-center justify-center gap-2 mb-2">
-                            <TrophyIcon className="h-6 w-6 text-yellow-400" />
-                            <span className="text-lg font-bold text-white">{roundWinner}</span>
+                    </div>
+                )}
+
+                {/* Scoreboard */}
+                {Object.keys(scores).length > 0 && (
+                    <div className="pt-6 border-t border-gray-100">
+                        <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Leaderboard</h3>
+                        <div className="space-y-2">
+                            {Object.entries(scores)
+                                .sort(([, a], [, b]) => b - a)
+                                .map(([socketId, score]) => (
+                                    <div key={socketId} className="flex items-center justify-between">
+                                        <span className="text-sm text-gray-600 truncate max-w-[150px]">
+                                            {knownPlayers[socketId] || 'Player'}
+                                        </span>
+                                        <span className="text-sm font-bold text-gray-900 bg-gray-100 px-2 py-1 rounded-md min-w-[30px] text-center">
+                                            {score}
+                                        </span>
+                                    </div>
+                                ))}
                         </div>
-                        <p className="text-xs text-gray-400">New round starting...</p>
                     </div>
-                </div>
-            )}
-
-            {/* Scores */}
-            {Object.keys(scores).length > 0 && (
-                <div className="mt-auto pt-4 border-t border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-2">Scores</h3>
-                    <div className="grid grid-cols-2 gap-2">
-                        {Object.entries(scores).map(([socketId, score]) => {
-                            const player = choices[socketId] || {};
-                            return (
-                                <div key={socketId} className="bg-white/5 px-3 py-2 rounded-lg text-center">
-                                    <div className="text-xs text-gray-400">{player.userName || 'Player'}</div>
-                                    <div className="text-xl font-bold text-white">{score}</div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
-
-            {/* Instructions */}
-            <div className="mt-4 text-xs text-gray-500 text-center">
-                <p>2-4 players • Rock beats Scissors • Scissors beats Paper • Paper beats Rock</p>
-                <p className="mt-1">Multiple winners possible • All same = Draw • All 3 choices = Draw</p>
+                )}
             </div>
         </div>
     );
